@@ -1,4 +1,4 @@
-class_name MousePointerHandler
+class_name eh_MousePointerHandler
 extends Node
 
 ## Class to handle mouse pointer primarily for games that do not use mouse pointer in gameplay
@@ -13,6 +13,7 @@ extends Node
 #--- signals --------------------------------------------------------------------------------------
 
 #--- enums ----------------------------------------------------------------------------------------
+
 enum VisibleMouseModes {
 	VISIBLE = Input.MOUSE_MODE_VISIBLE,
 	CONFINED = Input.MOUSE_MODE_CONFINED,
@@ -38,12 +39,16 @@ enum HiddenMouseModes {
 
 var _is_out_of_window := false
 
-@onready var _timer: Timer = $MousePointerTimer
+var _timer: Timer
 
 #endregion Member Variables and Dependencies ------------------------------------------------------
 
 
 #region Built in Engine Methods -------------------------------------------------------------------
+
+func _ready() -> void:
+	
+	pass
 
 func _notification(what: int) -> void:
 	match what: 
@@ -98,7 +103,18 @@ func set_mouse_pointer_to_inactive() -> void:
 
 #region Private Methods ---------------------------------------------------------------------------
 
-func _on_MousePointerTimer_timeout():
+func _create_and_add_mouse_pointer_timer() -> void:
+	_timer = Timer.new()
+	_timer.name = "MousePointerTimer"
+	_timer.wait_time = 1.5
+	_timer.one_shot = true
+	_timer.autostart = true
+	_timer.ignore_time_scale = true
+	add_child(_timer, true)
+	_timer.timeout.connect(_on_timer_timeout)
+
+
+func _on_timer_timeout():
 	if _should_log:
 		print("Mouse Pointer Time Out!")
 	set_mouse_pointer_to_inactive()
