@@ -14,28 +14,44 @@ extends Node
 
 #--- enums ----------------------------------------------------------------------------------------
 
-enum VisibleMouseModes {
-	VISIBLE = Input.MOUSE_MODE_VISIBLE,
-	CONFINED = Input.MOUSE_MODE_CONFINED,
-}
-
-enum HiddenMouseModes {
-	HIDDEN = Input.MOUSE_MODE_HIDDEN,
-	CONFINED_HIDDEN = Input.MOUSE_MODE_CONFINED_HIDDEN,
-}
-
 #--- constants ------------------------------------------------------------------------------------
 
 #--- public variables - order: export > normal var > onready --------------------------------------
 
-@export var enabled: bool = true: set = _set_enabled
+var enabled: bool = false: set = _set_enabled
 
 #--- private variables - order: export > normal var > onready -------------------------------------
 
-@export var _active_mouse_mode := VisibleMouseModes.VISIBLE : set = _set_active_mouse_mode
-@export var _inactive_mouse_mode := HiddenMouseModes.HIDDEN : set = _set_inactive_mouse_mode
+var _active_mouse_mode := VisibleMouseModes.VISIBLE:
+	get():
+		var value: int = _get_custom_setting_with_override(
+				SETTINGS_BASE.path_join(SETTING_ACTIVE_MODE), 
+				VisibleMouseModes.VISIBLE
+		)
+		return value
+var _inactive_mouse_mode := HiddenMouseModes.HIDDEN:
+	get():
+		var value: int = _get_custom_setting_with_override(
+				SETTINGS_BASE.path_join(SETTING_INACTIVE_MODE), 
+				HiddenMouseModes.HIDDEN
+		)
+		return value
 
-@export var _should_log: = false
+var _should_log: = false:
+	get():
+		var value: bool = _get_custom_setting_with_override(
+				SETTINGS_BASE.path_join(SETTING_SHOULD_LOG),
+				false
+		)
+		return value
+
+var _should_enable_on_ready: = true:
+	get():
+		var value: bool = _get_custom_setting_with_override(
+				SETTINGS_BASE.path_join(SETTING_AUTOSTART),
+				true
+		)
+		return value
 
 var _is_out_of_window := false
 
@@ -47,8 +63,9 @@ var _timer: Timer
 #region Built in Engine Methods -------------------------------------------------------------------
 
 func _ready() -> void:
-	
-	pass
+	_create_and_add_mouse_pointer_timer()
+	enabled = _should_enable_on_ready
+
 
 func _notification(what: int) -> void:
 	match what: 
@@ -106,7 +123,10 @@ func set_mouse_pointer_to_inactive() -> void:
 func _create_and_add_mouse_pointer_timer() -> void:
 	_timer = Timer.new()
 	_timer.name = "MousePointerTimer"
-	_timer.wait_time = 1.5
+	_timer.wait_time = _get_custom_setting_with_override(
+			SETTINGS_BASE.path_join(SETTING_INACTIVE_TIMEOUT),
+			1.5
+	)
 	_timer.one_shot = true
 	_timer.autostart = true
 	_timer.ignore_time_scale = true
@@ -146,25 +166,115 @@ func _is_mouse_active() -> bool:
 	)
 	return value
 
-
-func _set_active_mouse_mode(value: VisibleMouseModes) -> void:
-	if VisibleMouseModes.values().has(value):
-		_active_mouse_mode = value
-	else:
-		_push_invalid_mouse_mode_error(value, VisibleMouseModes.keys())
-
-
-func _set_inactive_mouse_mode(value: HiddenMouseModes) -> void:
-	if HiddenMouseModes.values().has(value):
-		_inactive_mouse_mode = value
-	else:
-		_push_invalid_mouse_mode_error(value, HiddenMouseModes.keys())
-
-
-func _push_invalid_mouse_mode_error(value: int, possible_values: Array) -> void:
-	push_error("Invalid mouse mode: %s | It must be one of: %s"%[
-				value, possible_values
-		])
-	assert(false)
-
 #endregion Private Methods ------------------------------------------------------------------------
+
+
+#region ehMousePointerHandlerData or ehPluginData -------------------------------------------------
+ 
+# TODO - Probably separate this and all its dependencies into a `eh_MousePointerHandlerData` class?
+
+
+enum VisibleMouseModes {
+	VISIBLE = Input.MOUSE_MODE_VISIBLE,
+	CONFINED = Input.MOUSE_MODE_CONFINED,
+}
+
+enum HiddenMouseModes {
+	HIDDEN = Input.MOUSE_MODE_HIDDEN,
+	CONFINED_HIDDEN = Input.MOUSE_MODE_CONFINED_HIDDEN,
+}
+
+const SETTINGS_BASE := "eh_jogos/mouse_pointer_handler"
+const SETTING_ACTIVE_MODE := "active_mouse_mode"
+const SETTING_INACTIVE_MODE := "inactive_mouse_mode"
+const SETTING_INACTIVE_TIMEOUT := "inactive_timeout"
+const SETTING_AUTOSTART := "enabled_on_ready"
+const SETTING_SHOULD_LOG := "should_log"
+
+
+static func _get_enum_hint_from(p_enum: Dictionary) -> String:
+	var keys := p_enum.keys()
+	var enum_hints_array = keys.map(_format_to_enum_hint.bind(p_enum))
+	var capitalized_array = enum_hints_array.map(_capitalize_array)
+	var value := ",".join(capitalized_array)
+	return value
+
+
+static func _capitalize_array(p_element: String) -> String:
+	return p_element.capitalize()
+
+
+static func _format_to_enum_hint(p_element: String, p_dict: Dictionary) -> String:
+	var value := "%s:%s"%[p_element, p_dict[p_element]]
+	return value
+
+
+static func get_project_settings_data() -> Dictionary:
+	var value := {
+	SETTING_ACTIVE_MODE:{
+		"default_value": VisibleMouseModes.VISIBLE,
+		"is_basic": true,
+		"needs_restart": false,
+		"property_info":{
+			"name": SETTINGS_BASE.path_join(SETTING_ACTIVE_MODE),
+			"type": TYPE_INT,
+			"hint": PROPERTY_HINT_ENUM,
+			"hint_string": _get_enum_hint_from(VisibleMouseModes)
+		},
+	},
+	SETTING_INACTIVE_MODE :{
+		"default_value": HiddenMouseModes.HIDDEN,
+		"is_basic": true,
+		"needs_restart": false,
+		"property_info":{
+			"name": SETTINGS_BASE.path_join(SETTING_INACTIVE_MODE),
+			"type": TYPE_INT,
+			"hint": PROPERTY_HINT_ENUM,
+			"hint_string": _get_enum_hint_from(HiddenMouseModes)
+		},
+	},
+	SETTING_INACTIVE_TIMEOUT :{
+		"default_value": 1.5,
+		"is_basic": true,
+		"needs_restart": false,
+		"property_info":{
+			"name": SETTINGS_BASE.path_join(SETTING_INACTIVE_TIMEOUT),
+			"type": TYPE_FLOAT,
+			"hint": PROPERTY_HINT_RANGE,
+			"hint_string": "0.1,10.0,0.05,or_greater",
+		}
+	},
+	SETTING_AUTOSTART :{
+		"default_value": true,
+		"is_basic": true,
+		"needs_restart": false,
+		"property_info":{
+			"name": SETTINGS_BASE.path_join(SETTING_AUTOSTART),
+			"type": TYPE_BOOL,
+			"hint": PROPERTY_HINT_NONE,
+			"hint_string": "",
+		}
+	},
+	SETTING_SHOULD_LOG :{
+		"default_value": false,
+		"is_basic": false,
+		"needs_restart": false,
+		"property_info":{
+			"name": SETTINGS_BASE.path_join(SETTING_SHOULD_LOG),
+			"type": TYPE_BOOL,
+			"hint": PROPERTY_HINT_NONE,
+			"hint_string": "",
+		}
+	},
+	
+} 
+	return value
+
+
+static func _get_custom_setting_with_override(p_setting: String, default_value: Variant) -> Variant:
+	var value := default_value
+	if ProjectSettings.has_setting(p_setting):
+		value = ProjectSettings.get_setting_with_override(p_setting)
+	return value
+
+#endregion ehMousePointerHandlerData or ehPluginData ----------------------------------------------

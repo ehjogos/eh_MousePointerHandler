@@ -15,43 +15,6 @@ const AUTOLOAD_NAME := "MousePointerHandler"
 
 #--- private variables - order: export > normal var > onready -------------------------------------
 
-var _plugin_settings := {
-	"active_mouse_mode" :{
-		"default_value": eh_MousePointerHandler.VisibleMouseModes.VISIBLE,
-		"is_basic": true,
-		"needs_restart": false,
-		"property_info":{
-			"name": "eh_jogos/mouse_pointer_handler/active_mouse_mode",
-			"type": TYPE_INT,
-			"hint": PROPERTY_HINT_ENUM,
-			"hint_string": _get_enum_hint_from(eh_MousePointerHandler.VisibleMouseModes.keys())
-		}
-	},
-	"inactive_mouse_mode" :{
-		"default_value": eh_MousePointerHandler.HiddenMouseModes.HIDDEN,
-		"is_basic": true,
-		"needs_restart": false,
-		"property_info":{
-			"name": "eh_jogos/mouse_pointer_handler/inactive_mouse_mode",
-			"type": TYPE_INT,
-			"hint": PROPERTY_HINT_ENUM,
-			"hint_string": _get_enum_hint_from(eh_MousePointerHandler.HiddenMouseModes.keys())
-		}
-	},
-	"inactive_timeout" :{
-		"default_value": 1.5,
-		"is_basic": true,
-		"needs_restart": false,
-		"property_info":{
-			"name": "eh_jogos/mouse_pointer_handler/inactive_timeout",
-			"type": TYPE_FLOAT,
-			"hint": PROPERTY_HINT_RANGE,
-			"hint_string": "0.1,10.0,0.05,or_greater"
-		}
-	},
-	
-} 
-
 #endregion Member Variables and Dependencies ------------------------------------------------------
 
 
@@ -66,8 +29,9 @@ func _disable_plugin() -> void:
 
 
 func _enter_tree() -> void:
-	for key: String in _plugin_settings:
-		var setting: Dictionary = _plugin_settings[key]
+	var plugin_settings := eh_MousePointerHandler.get_project_settings_data()
+	for key: String in plugin_settings:
+		var setting: Dictionary = plugin_settings[key]
 		var setting_name: String = setting.property_info.name
 		if not ProjectSettings.has_setting(setting_name):
 			ProjectSettings.set_setting(setting_name, setting.default_value)
@@ -78,8 +42,9 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	for key: String in _plugin_settings:
-		var setting: Dictionary = _plugin_settings[key]
+	var plugin_settings := eh_MousePointerHandler.get_project_settings_data()
+	for key: String in plugin_settings:
+		var setting: Dictionary = plugin_settings[key]
 		var setting_name: String = setting.property_info.name
 		if ProjectSettings.has_setting(setting_name):
 			ProjectSettings.set_setting(setting_name, null)
@@ -94,14 +59,5 @@ func _exit_tree() -> void:
 
 
 #region Private Methods ---------------------------------------------------------------------------
-
-static func _get_enum_hint_from(p_array: Array) -> String:
-	var capitalized_array = p_array.map(_capitalize_array)
-	var value := ",".join(capitalized_array)
-	return value
-
-
-static func _capitalize_array(p_element: String) -> String:
-	return p_element.capitalize()
 
 #endregion Private Methods ------------------------------------------------------------------------

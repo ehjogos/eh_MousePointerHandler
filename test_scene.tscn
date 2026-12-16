@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://dqu14auto8n4m"]
+
+[ext_resource type="Texture2D" uid="uid://dqmnb4lkfiqjp" path="res://icon.svg" id="1_uhqqe"]
+
+[node name="Node2D" type="Node2D" unique_id=2047637960]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1778287335]
+position = Vector2(556, 314)
+texture = ExtResource("1_uhqqe")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=153037812]
+
+[node name="Button" type="Button" parent="HUD" unique_id=370278445]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -154.5
+offset_top = -172.0
+offset_right = 154.5
+offset_bottom = -49.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Mouse won't disappear 
+over controls that can 
+grab mouse focus"
+
+[node name="CountdownLabel" type="Label" parent="HUD" unique_id=1222131071]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -133.0
+offset_top = 40.0
+offset_right = 133.0
+offset_bottom = 63.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 48
+text = "Countdown to Hide Mouse: %0.02f"

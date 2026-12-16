@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="eh_MousePointerHandler"
+run/main_scene="uid://dqu14auto8n4m"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -29,7 +30,7 @@ enabled=PackedStringArray("res://addons/eh_mouse_pointer_handler/plugin.cfg")
 
 [eh_jogos]
 
-mouse_pointer_handler/inactive_mouse_mode=1
+mouse_pointer_handler/should_log=true
 
 [physics]
 
