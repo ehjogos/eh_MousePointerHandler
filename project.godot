@@ -30,7 +30,7 @@ enabled=PackedStringArray("res://addons/eh_mouse_pointer_handler/plugin.cfg")
 
 [eh_jogos]
 
-mouse_pointer_handler/should_log=true
+mouse_pointer_handler/should_log=false
 
 [physics]
 

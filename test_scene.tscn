@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://dqu14auto8n4m"]
 
 [ext_resource type="Texture2D" uid="uid://dqmnb4lkfiqjp" path="res://icon.svg" id="1_uhqqe"]
+[ext_resource type="Script" uid="uid://kvxtfaa4t406" path="res://status_label.gd" id="2_ia1lp"]
+[ext_resource type="Script" uid="uid://kg3ck4wb5cc7" path="res://countdown_label.gd" id="2_sasra"]
 
 [node name="Node2D" type="Node2D" unique_id=2047637960]
 
@@ -27,14 +29,41 @@ text = "Mouse won't disappear
 over controls that can 
 grab mouse focus"
 
-[node name="CountdownLabel" type="Label" parent="HUD" unique_id=1222131071]
+[node name="StatusLabels" type="VBoxContainer" parent="HUD" unique_id=1268913060]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -133.0
+offset_left = -398.5
 offset_top = 40.0
-offset_right = 133.0
-offset_bottom = 63.0
+offset_right = 398.5
+offset_bottom = 107.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 48
+mouse_filter = 2
+
+[node name="CountdownLabel" type="Label" parent="HUD/StatusLabels" unique_id=1222131071]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
 text = "Countdown to Hide Mouse: %0.02f"
+horizontal_alignment = 1
+script = ExtResource("2_sasra")
+
+[node name="Status" type="Label" parent="HUD/StatusLabels" unique_id=1274039596]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Countdown to Hide Mouse: %0.02f"
+horizontal_alignment = 1
+script = ExtResource("2_ia1lp")
+
+[node name="SettingsBox" type="VBoxContainer" parent="HUD" unique_id=974414285]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SettingsLine" type="HBoxContainer" parent="HUD/SettingsBox" unique_id=319711250]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HUD/SettingsBox/SettingsLine" unique_id=1981324096]
+layout_mode = 2
+text = "Inactivity Timeout"
+
+[node name="SpinBox" type="SpinBox" parent="HUD/SettingsBox/SettingsLine" unique_id=1749687986]
+layout_mode = 2
