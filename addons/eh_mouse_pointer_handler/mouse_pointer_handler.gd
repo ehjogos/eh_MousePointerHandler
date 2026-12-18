@@ -53,6 +53,16 @@ var _should_enable_on_ready: = true:
 		)
 		return value
 
+var _inactivity_timeout: float:
+	get():
+		var value: float = _get_custom_setting_with_override(
+				SETTINGS_BASE.path_join(SETTING_INACTIVE_TIMEOUT),
+				1.5
+		)
+		return value
+
+
+
 var _is_out_of_window := false
 
 var _timer: Timer
@@ -93,13 +103,13 @@ func _process(_delta: float) -> void:
 			print("Mouse Motion")
 		
 		set_mouse_pointer_to_active()
-		_timer.start()
+		_timer.start(_inactivity_timeout)
 	else:
 		if _should_log:
 			print("Not Mouse Motion")
 		
 		if Input.get_mouse_mode() != _inactive_mouse_mode and _timer.is_stopped():
-			_timer.start()
+			_timer.start(_inactivity_timeout)
 
 #endregion Built in Engine Methods ----------------------------------------------------------------
 
@@ -121,11 +131,13 @@ func set_mouse_pointer_to_inactive() -> void:
 #region Private Methods ---------------------------------------------------------------------------
 
 func _create_and_add_mouse_pointer_timer() -> void:
+	var default_wait_time: float = \
+			get_project_settings_data()[SETTING_INACTIVE_TIMEOUT]["default_value"]
 	_timer = Timer.new()
 	_timer.name = "MousePointerTimer"
 	_timer.wait_time = _get_custom_setting_with_override(
 			SETTINGS_BASE.path_join(SETTING_INACTIVE_TIMEOUT),
-			1.5
+			default_wait_time
 	)
 	_timer.one_shot = true
 	_timer.autostart = true

@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://dqmnb4lkfiqjp" path="res://icon.svg" id="1_uhqqe"]
 [ext_resource type="Script" uid="uid://kvxtfaa4t406" path="res://status_label.gd" id="2_ia1lp"]
 [ext_resource type="Script" uid="uid://kg3ck4wb5cc7" path="res://countdown_label.gd" id="2_sasra"]
+[ext_resource type="Script" uid="uid://chvlgfuqeycla" path="res://settings_line.gd" id="4_coq8p"]
+[ext_resource type="Script" uid="uid://vd78npmyefiw" path="res://inactivity_timeout_spin_box.gd" id="5_2nij2"]
 
 [node name="Node2D" type="Node2D" unique_id=2047637960]
 
@@ -55,15 +57,30 @@ horizontal_alignment = 1
 script = ExtResource("2_ia1lp")
 
 [node name="SettingsBox" type="VBoxContainer" parent="HUD" unique_id=974414285]
-offset_right = 40.0
-offset_bottom = 40.0
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -20.0
+offset_right = 291.0
+offset_bottom = 20.0
+grow_vertical = 2
 
 [node name="SettingsLine" type="HBoxContainer" parent="HUD/SettingsBox" unique_id=319711250]
 layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("4_coq8p")
+setting_to_update = "inactive_timeout"
 
 [node name="Label" type="Label" parent="HUD/SettingsBox/SettingsLine" unique_id=1981324096]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Inactivity Timeout"
+horizontal_alignment = 2
 
 [node name="SpinBox" type="SpinBox" parent="HUD/SettingsBox/SettingsLine" unique_id=1749687986]
 layout_mode = 2
+step = 0.1
+allow_greater = true
+script = ExtResource("5_2nij2")
+
+[connection signal="value_changed" from="HUD/SettingsBox/SettingsLine/SpinBox" to="HUD/SettingsBox/SettingsLine" method="_on_setting_updated"]
