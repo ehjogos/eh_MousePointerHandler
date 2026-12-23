@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://kg3ck4wb5cc7" path="res://countdown_label.gd" id="2_sasra"]
 [ext_resource type="Script" uid="uid://chvlgfuqeycla" path="res://settings_line.gd" id="4_coq8p"]
 [ext_resource type="Script" uid="uid://vd78npmyefiw" path="res://inactivity_timeout_spin_box.gd" id="5_2nij2"]
+[ext_resource type="Script" uid="uid://b1xr1343p6mee" path="res://mouse_mode_options_button.gd" id="6_7cbxl"]
 
 [node name="Node2D" type="Node2D" unique_id=2047637960]
 
@@ -60,27 +61,75 @@ script = ExtResource("2_ia1lp")
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_top = -20.0
-offset_right = 291.0
-offset_bottom = 20.0
+offset_top = -50.5
+offset_right = 391.0
+offset_bottom = 50.5
 grow_vertical = 2
 
-[node name="SettingsLine" type="HBoxContainer" parent="HUD/SettingsBox" unique_id=319711250]
+[node name="InactivityTimeout" type="HBoxContainer" parent="HUD/SettingsBox" unique_id=319711250]
 layout_mode = 2
 theme_override_constants/separation = 10
 script = ExtResource("4_coq8p")
 setting_to_update = "inactive_timeout"
 
-[node name="Label" type="Label" parent="HUD/SettingsBox/SettingsLine" unique_id=1981324096]
+[node name="Label" type="Label" parent="HUD/SettingsBox/InactivityTimeout" unique_id=1981324096]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Inactivity Timeout"
 horizontal_alignment = 2
 
-[node name="SpinBox" type="SpinBox" parent="HUD/SettingsBox/SettingsLine" unique_id=1749687986]
+[node name="SpinBox" type="SpinBox" parent="HUD/SettingsBox/InactivityTimeout" unique_id=1749687986]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 step = 0.1
 allow_greater = true
 script = ExtResource("5_2nij2")
 
-[connection signal="value_changed" from="HUD/SettingsBox/SettingsLine/SpinBox" to="HUD/SettingsBox/SettingsLine" method="_on_setting_updated"]
+[node name="ActiveMode" type="HBoxContainer" parent="HUD/SettingsBox" unique_id=761214196]
+layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("4_coq8p")
+setting_to_update = "active_mouse_mode"
+
+[node name="Label" type="Label" parent="HUD/SettingsBox/ActiveMode" unique_id=1557260202]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Active Mouse Mode"
+horizontal_alignment = 2
+
+[node name="OptionButton" type="OptionButton" parent="HUD/SettingsBox/ActiveMode" unique_id=1996263019]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+item_count = 2
+popup/item_0/text = "VISIBLE"
+popup/item_0/id = 0
+popup/item_1/text = "CONFINED"
+popup/item_1/id = 3
+script = ExtResource("6_7cbxl")
+
+[node name="InactiveMode" type="HBoxContainer" parent="HUD/SettingsBox" unique_id=28327060]
+layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("4_coq8p")
+setting_to_update = "active_mouse_mode"
+
+[node name="Label" type="Label" parent="HUD/SettingsBox/InactiveMode" unique_id=659578005]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Inactive Mouse Mode"
+horizontal_alignment = 2
+
+[node name="OptionButton" type="OptionButton" parent="HUD/SettingsBox/InactiveMode" unique_id=369913671]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+item_count = 2
+popup/item_0/text = "HIDDEN"
+popup/item_0/id = 1
+popup/item_1/text = "CONFINED_HIDDEN"
+popup/item_1/id = 4
+script = ExtResource("6_7cbxl")
+is_active_mode = false
+
+[connection signal="value_changed" from="HUD/SettingsBox/InactivityTimeout/SpinBox" to="HUD/SettingsBox/InactivityTimeout" method="_on_setting_updated"]
+[connection signal="mouse_mode_selected" from="HUD/SettingsBox/ActiveMode/OptionButton" to="HUD/SettingsBox/ActiveMode" method="_on_setting_updated"]
+[connection signal="mouse_mode_selected" from="HUD/SettingsBox/InactiveMode/OptionButton" to="HUD/SettingsBox/InactiveMode" method="_on_setting_updated"]
