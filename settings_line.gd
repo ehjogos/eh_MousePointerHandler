@@ -12,9 +12,9 @@ var setting_to_update: String = ""
 
 var _setting_name: String = ""
 
+
 func _ready() -> void:
 	_setting_name = MousePointerHandler.SETTINGS_BASE.path_join(setting_to_update)
-	
 
 
 func _on_setting_updated(value: Variant) -> void:

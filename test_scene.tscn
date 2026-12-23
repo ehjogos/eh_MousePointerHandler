@@ -111,7 +111,7 @@ script = ExtResource("6_7cbxl")
 layout_mode = 2
 theme_override_constants/separation = 10
 script = ExtResource("4_coq8p")
-setting_to_update = "active_mouse_mode"
+setting_to_update = "inactive_mouse_mode"
 
 [node name="Label" type="Label" parent="HUD/SettingsBox/InactiveMode" unique_id=659578005]
 layout_mode = 2
